@@ -3,6 +3,9 @@
   "name": "bayviewlodge",
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-01",
+  // Build the site before every `wrangler deploy` / `wrangler dev`, so deploys
+  // never depend on a separate build step being configured in the dashboard.
+  "build": { "command": "npm run build" },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
