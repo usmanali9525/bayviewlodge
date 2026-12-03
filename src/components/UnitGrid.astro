@@ -1,6 +1,7 @@
 ---
 import Photo from './Photo.astro';
 import { site, type Unit } from '../data/site';
+import { photoAlt } from '../data/photos';
 
 interface Props {
   units: Unit[];
@@ -33,7 +34,7 @@ const { units, filter = false } = Astro.props;
         <div class="unit__photos" data-gallery>
           <Photo
             name={u.photos[0]}
-            alt={u.name}
+            alt={`${u.name}, ${photoAlt[u.photos[0]] ?? 'photo'}`}
             ratio="3 / 2"
             sizes="(min-width: 1240px) 600px, (min-width: 800px) 50vw, 100vw"
             zoom
@@ -42,7 +43,7 @@ const { units, filter = false } = Astro.props;
             {u.photos.slice(1).map((p, i) => (
               <Photo
                 name={p}
-                alt={`${u.name}, photo ${i + 2}`}
+                alt={`${u.name}, ${photoAlt[p] ?? 'photo'}`}
                 ratio="3 / 2"
                 sizes="(min-width: 1240px) 200px, (min-width: 800px) 16vw, 33vw"
                 zoom

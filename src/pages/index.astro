@@ -29,24 +29,24 @@ const jsonLd = {
 const ways = [
   {
     href: '/cottages',
-    photo: 'cottage-3-a',
-    alt: 'Cottage 3 at Bayview Lodge',
+    photo: 'cottage-5-a',
+    alt: 'Cottage 5 seen from the lake',
     title: 'Lakefront cottages',
     text: 'Twelve housekeeping cottages with two or three bedrooms, full kitchens, air conditioning and a fire pit by the water.',
     price: `From ${money(cottageRates.low.rows[0].night)} a night`,
   },
   {
     href: '/chalets',
-    photo: 'chalet-c-a',
-    alt: 'Chalet C at Bayview Lodge',
+    photo: 'chalet-b-c',
+    alt: 'Chalet B with its deck, picnic table and fire pit',
     title: 'Log chalets',
     text: 'Log-built houses with a full kitchen and a bathtub. Room for four or six, a little more space and privacy.',
     price: `Same rates as cottages`,
   },
   {
     href: '/camping',
-    photo: 'camping-seasonal',
-    alt: 'RV sites in the Bayview Lodge trailer park',
+    photo: 'home-6',
+    alt: 'A trailer site with chairs around a lit fire pit',
     title: 'RV camping',
     text: 'Large serviced sites on fifty acres of lakefront, for a weekend or the whole season. 30 amp, water and sewer.',
     price: `From ${money(shortTermRates.rows[3].day)} a night, seasonal from ${money(seasonalRates.from)}`,
@@ -57,7 +57,7 @@ const ways = [
 <Base title={site.name} overlayHeader jsonLd={jsonLd}>
   <section class="hero">
     <div class="hero__media">
-      <Photo name="lake-1" alt="White Lake from the Bayview Lodge shoreline" ratio="auto" sizes="100vw" eager />
+      <Photo name="home-5" alt="Aerial view of Bayview Lodge: the lodge, pool, marina and RV sites along the White Lake shore" ratio="auto" sizes="100vw" eager position="center 65%" />
     </div>
     <div class="hero__scrim" aria-hidden="true"></div>
     <div class="wrap hero__content">
@@ -132,7 +132,7 @@ const ways = [
 
   <section class="section">
     <div class="wrap split split--even split--center">
-      <Photo name="home-5" alt="Bayview Lodge on White Lake" ratio="4 / 5" sizes="(min-width: 900px) 50vw, 100vw" />
+      <Photo name="cottage-2-b" alt="Cottage 2 and its dock on White Lake" ratio="4 / 5" sizes="(min-width: 900px) 50vw, 100vw" />
       <div class="stack measure">
         <span class="eyebrow">On the water</span>
         <h2>A full marina, boats to rent and fish worth chasing.</h2>
@@ -230,7 +230,7 @@ const ways = [
           <a class="text-link" href="/contact#directions">Directions</a>
         </div>
       </div>
-      <Photo name="home-6" alt="The grounds at Bayview Lodge" ratio="4 / 3" sizes="(min-width: 900px) 50vw, 100vw" />
+      <Photo name="home-4" alt="The main lodge building at Bayview Lodge" ratio="4 / 3" sizes="(min-width: 900px) 50vw, 100vw" />
     </div>
   </section>
 </Base>

@@ -19,7 +19,7 @@ interface Props {
   jsonLd?: Record<string, unknown>;
 }
 
-const { title, description = site.description, image = 'lake-1', overlayHeader = false, jsonLd } = Astro.props;
+const { title, description = site.description, image = 'home-5', overlayHeader = false, jsonLd } = Astro.props;
 
 const fullTitle = title === site.name ? `${site.name} | White Lake, Ontario` : `${title} | ${site.name}`;
 const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', site.url).href;

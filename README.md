@@ -31,9 +31,11 @@ wrangler.jsonc         Worker + assets configuration
 
 ## Getting started
 
-Requires Node 22 or newer.
+Requires Node 22 or newer. Ubuntu's packaged Node (18) is too old, so use [nvm](https://github.com/nvm-sh/nvm) instead:
 
 ```bash
+nvm install            # reads .nvmrc (Node 24)
+nvm use
 npm install
 npm run fetch-images   # downloads the resort's photos from the current Wix site
 npm run dev            # http://localhost:4321

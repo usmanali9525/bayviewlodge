@@ -7,27 +7,27 @@
 
 import { mkdir, writeFile, access } from 'node:fs/promises';
 import path from 'node:path';
-import sharp from 'sharp';
+
+const [major] = process.versions.node.split('.').map(Number);
+if (major < 22) {
+  console.error(`Node ${process.versions.node} is too old. This project needs Node 22 or newer (see README).`);
+  process.exit(1);
+}
+const { default: sharp } = await import('sharp');
 
 const OUT = path.resolve('src/assets/photos');
-const WIX = 'https://static.wixstatic.com/media/';
+// Wix's media CDN. Some networks reset connections to static.wixstatic.com by
+// hostname, so fall back to the CloudFront distribution that serves the same files.
+const HOSTS = ['https://static.wixstatic.com/media/', 'https://d1cq301dpr7fww.cloudfront.net/media/'];
 const MAX_EDGE = 2400;
 const force = process.argv.includes('--force');
 
 const photos = {
   // General / grounds
   'home-1': 'd2a6a0_8003b3b395a94af7a1c9bfce3bdb75e2~mv2.jpg',
-  'home-2': 'd2a6a0_6253477746db4c2e93434e7bb1ad6b67~mv2.jpg',
-  'home-3': 'd2a6a0_4d5728e7eaf84368b94c98081289c2fd~mv2.jpg',
   'home-4': 'd2a6a0_36e60af4ef494d4fb222ac7dbd647a71~mv2.jpg',
   'home-5': 'd2a6a0_e7873f151cda4338b81bbca7ca1f21cb~mv2_d_3648_2736_s_4_2.jpg',
   'home-6': 'd2a6a0_0f0ed033ec5b4eaa819ec8fbb382f127~mv2_d_4032_3024_s_4_2.jpg',
-  'home-7': '11a91072527049689406d272d5a6d6c4.jpg',
-  'home-8': 'ff6bf6_53a9f2572eb540098cf614c2d7638925.jpg',
-  'lake-1': 'd2f3a1_6b6ddd947d5b4f4593aac9febadf6206.jpg',
-  'lake-2': 'd2f3a1_2f86fb17a1e94fd9b2400fbce689776b.jpg',
-  'camping-seasonal': 'd2f3a1_fd326a814965405dada545889d483697.jpg',
-  'camping-short': 'd2f3a1_b4c997fd452a463c8d62a847c71abe05.jpg',
   'resort-map': 'd2a6a0_a221d171323e41a7b09027d9181d81f8~mv2.jpg',
 
   // Cottages 1-12
@@ -85,6 +85,20 @@ const photos = {
 
 await mkdir(OUT, { recursive: true });
 
+async function download(file) {
+  let lastError;
+  for (const host of HOSTS) {
+    try {
+      const res = await fetch(host + file, { signal: AbortSignal.timeout(30_000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status} from ${new URL(host).host}`);
+      return Buffer.from(await res.arrayBuffer());
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError;
+}
+
 const exists = (p) => access(p).then(() => true, () => false);
 let ok = 0;
 const failed = [];
@@ -93,9 +107,7 @@ for (const [name, file] of Object.entries(photos)) {
   const dest = path.join(OUT, `${name}.jpg`);
   if (!force && (await exists(dest))) { ok++; continue; }
   try {
-    const res = await fetch(WIX + file);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const buf = Buffer.from(await res.arrayBuffer());
+    const buf = await download(file);
     const out = await sharp(buf)
       .rotate() // honour EXIF orientation
       .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: 'inside', withoutEnlargement: true })

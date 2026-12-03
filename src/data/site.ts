@@ -56,18 +56,18 @@ export type Unit = {
 const twoBed = '1 queen, 2 single';
 const threeBed = '1 queen, 1 double, 2 single';
 
-const cottage = (n: number, bedrooms: 2 | 3): Unit => ({
+const cottage = (n: number, bedrooms: 2 | 3, order = ['a', 'b', 'c']): Unit => ({
   id: `cottage-${n}`,
   name: `Cottage ${n}`,
   bedrooms,
   sleeps: bedrooms === 3 ? 6 : 4,
   beds: bedrooms === 3 ? threeBed : twoBed,
-  photos: ['a', 'b', 'c'].map((s) => `cottage-${n}-${s}`),
+  photos: order.map((s) => `cottage-${n}-${s}`),
 });
 
 export const cottages: Unit[] = [
   cottage(1, 3),
-  cottage(2, 2),
+  cottage(2, 2, ['b', 'a', 'c']),
   cottage(3, 2),
   cottage(4, 2),
   cottage(5, 2),
@@ -97,7 +97,7 @@ export const chalets: Unit[] = [
     bedrooms: 3,
     sleeps: 6,
     beds: threeBed,
-    photos: ['chalet-b-a', 'chalet-b-b', 'chalet-b-c'],
+    photos: ['chalet-b-c', 'chalet-b-b', 'chalet-b-a'],
     available: false,
   },
   {
@@ -106,7 +106,7 @@ export const chalets: Unit[] = [
     bedrooms: 3,
     sleeps: 6,
     beds: threeBed,
-    photos: ['chalet-c-a', 'chalet-c-b', 'chalet-c-c', 'chalet-c-d'],
+    photos: ['chalet-c-d', 'chalet-c-b', 'chalet-c-c', 'chalet-c-a'],
   },
   {
     id: 'chalet-d',
