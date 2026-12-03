@@ -1,0 +1,63 @@
+---
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/public-sans/wght.css';
+import '../styles/global.css';
+
+import { getImage } from 'astro:assets';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Lightbox from '../components/Lightbox.astro';
+import { site } from '../data/site';
+import { photo } from '../lib/photos';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Photo key used for social sharing previews. */
+  image?: string;
+  overlayHeader?: boolean;
+  jsonLd?: Record<string, unknown>;
+}
+
+const { title, description = site.description, image = 'lake-1', overlayHeader = false, jsonLd } = Astro.props;
+
+const fullTitle = title === site.name ? `${site.name} | White Lake, Ontario` : `${title} | ${site.name}`;
+const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', site.url).href;
+
+const ogSrc = photo(image);
+const og = ogSrc ? await getImage({ src: ogSrc, width: 1200, height: 630, fit: 'cover', format: 'jpg' }) : undefined;
+const ogUrl = og ? new URL(og.src, site.url).href : undefined;
+---
+
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#1f3a33" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="en_CA" />
+    {ogUrl && <meta property="og:image" content={ogUrl} />}
+    <meta name="twitter:card" content={ogUrl ? 'summary_large_image' : 'summary'} />
+
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header overlay={overlayHeader} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <Lightbox />
+  </body>
+</html>

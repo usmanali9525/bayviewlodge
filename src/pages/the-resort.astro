@@ -1,0 +1,181 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Photo from '../components/Photo.astro';
+import { amenities, activities, hours, hoursColumns, nearby } from '../data/site';
+---
+
+<Base
+  title="The Resort"
+  description="Salt water pool, marina, store, coffee shop, recreation hall and weekly activities at Bayview Lodge on White Lake, Ontario."
+  image="home-2"
+>
+  <PageHeader
+    eyebrow="The resort"
+    title="Fifty acres on White Lake"
+    lede="Everything you need for a week at the lake is on the property: a pool, a marina, a store and coffee shop, laundry and a recreation hall. For anything else, the nearest town is a short drive."
+    photo="home-2"
+    photoAlt="The grounds at Bayview Lodge"
+  />
+
+  <section class="section" id="amenities">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Amenities</h2>
+        <p>Open to all registered guests, in cottages, chalets and RV sites alike.</p>
+      </div>
+      <ul class="grid-list">
+        {
+          amenities.map((a) => (
+            <li>
+              <h3>{a.title}</h3>
+              <p>{a.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--tint" id="hours">
+    <div class="wrap split">
+      <div class="stack">
+        <span class="eyebrow">Front desk, store and coffee shop</span>
+        <h2>Hours</h2>
+        <p>
+          The front desk doubles as the resort store, with groceries, ice, chips, personal items and treats for the kids. The
+          coffee shop seats about twenty inside, or take your order out to the water.
+        </p>
+      </div>
+      <div class="stack">
+        <div class="table-wrap">
+          <table class="table">
+            <caption class="visually-hidden">Front desk, store and coffee shop hours</caption>
+            <thead>
+              <tr>
+                <th scope="col">Days</th>
+                <th scope="col">{hoursColumns.early}</th>
+                <th scope="col">{hoursColumns.peak}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                hours.map((h) => (
+                  <tr>
+                    <th scope="row">{h.days}</th>
+                    <td>{h.early}</td>
+                    <td>{h.peak}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="panel" id="coffee-shop">
+          <h3>Coffee shop menu</h3>
+          <p>Coffee, Kawartha ice cream, milkshakes, baked goods, fries, and poutine in single or family size.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="activities">
+    <div class="wrap split">
+      <div class="stack">
+        <span class="eyebrow">Through the season</span>
+        <h2>Activities</h2>
+        <p>
+          Weekly events and summer theme days for seasonal and short-term guests. Ask at the front desk for this season's dates.
+        </p>
+      </div>
+      <dl class="schedule">
+        {
+          activities.map((a) => (
+            <div>
+              <dt>{a.when}</dt>
+              <dd>{a.what}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="section section--tint" id="map">
+    <div class="wrap split split--center">
+      <div class="stack">
+        <span class="eyebrow">Find your way</span>
+        <h2>Resort map</h2>
+        <p>Cottages, chalets, RV sites, the marina and the front desk. Select the map to enlarge it.</p>
+      </div>
+      <div class="map" data-gallery>
+        <Photo name="resort-map" alt="Map of Bayview Lodge Resort" ratio="3 / 4" position="top" sizes="(min-width: 900px) 600px, 100vw" zoom />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="nearby">
+    <div class="wrap split">
+      <div>
+        <span class="eyebrow">Within 24 km</span>
+        <h2>Nearby</h2>
+      </div>
+      <ul class="ruled-list cols-2">
+        {nearby.map((n) => <li>{n}</li>)}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .grid-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: 0 2.5rem;
+  }
+
+  .grid-list li {
+    padding: 1.5rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .grid-list h3 {
+    font-size: 1.3rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .grid-list p {
+    color: var(--ink-2);
+    font-size: 0.97rem;
+  }
+
+  .schedule {
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .schedule > div {
+    display: grid;
+    grid-template-columns: minmax(9rem, 14rem) 1fr;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .schedule dt {
+    font-weight: 600;
+  }
+
+  .schedule dd {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 1.2rem;
+  }
+
+  .map {
+    max-width: 34rem;
+  }
+</style>

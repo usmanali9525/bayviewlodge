@@ -1,0 +1,80 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Photo from '../components/Photo.astro';
+import { fish, fishingRegsUrl, nearby } from '../data/site';
+---
+
+<Base
+  title="Fishing White Lake"
+  description="White Lake in the Ottawa Valley is a prime fishing lake for bass, northern pike and walleye, about 60 km west of Ottawa. Fisheries Management Zone 18."
+  image="lake-2"
+>
+  <PageHeader
+    eyebrow="The lake"
+    title="White Lake, Ottawa Valley"
+    lede="About 60 kilometres west of Ottawa, between Calabogie to the north and Arnprior to the south, White Lake is known for its fishing and hosts several bass tournaments every year."
+    photo="lake-2"
+    photoAlt="White Lake"
+  />
+
+  <section class="section">
+    <div class="wrap split">
+      <div class="stack">
+        <span class="eyebrow">What's biting</span>
+        <h2>Species in White Lake</h2>
+        <p>
+          Bass are the main species here, both largemouth and smallmouth. The lake also holds northern pike,
+          walleye and several panfish species.
+        </p>
+        <p class="small">
+          White Lake is in Fisheries Management Zone 18. Check seasons and catch limits before you go:
+          <a href={fishingRegsUrl} target="_blank" rel="noopener">Ontario fishing regulations, Zone 18</a>.
+        </p>
+      </div>
+      <ul class="ruled-list cols-2 species">
+        {fish.map((f) => <li>{f}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--dark">
+    <div class="wrap split split--even split--center">
+      <div class="stack">
+        <span class="eyebrow">Fish from the resort</span>
+        <h2>Everything at the dock</h2>
+        <p>
+          Rent a fishing boat with a tiller motor or a fishing pontoon, pick up worms and tackle at J.P.'s Tackle Shop, and clean
+          your catch at the fish cleaning station when you come in. A local fishing guide is available on request.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--light" href="/boat-rentals">Boat rentals</a>
+        </div>
+      </div>
+      <Photo name="home-3" alt="Bayview Lodge on White Lake" ratio="4 / 3" sizes="(min-width: 900px) 50vw, 100vw" />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div class="stack">
+        <span class="eyebrow">Beyond the lake</span>
+        <h2>Around White Lake</h2>
+        <p>
+          Three rivers within easy reach offer more boating and fishing. Groceries, the LCBO, golf courses and restaurants are all
+          within 24 kilometres of the resort.
+        </p>
+      </div>
+      <ul class="ruled-list cols-2">
+        {nearby.map((n) => <li>{n}</li>)}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .species li {
+    font-family: var(--serif);
+    font-size: 1.25rem;
+  }
+</style>

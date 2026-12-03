@@ -1,0 +1,429 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { site, cottageRates, shortTermRates, seasonalRates, amenities, money } from '../data/site';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': ['LodgingBusiness', 'Campground'],
+  name: site.name,
+  url: site.url,
+  description: site.description,
+  telephone: '+1-613-623-2753',
+  email: site.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street,
+    addressLocality: site.address.locality,
+    addressRegion: site.address.regionCode,
+    postalCode: site.address.postalCode,
+    addressCountry: 'CA',
+  },
+  checkinTime: '16:00',
+  checkoutTime: '11:00',
+  petsAllowed: true,
+  priceRange: '$$',
+  amenityFeature: amenities.map((a) => ({ '@type': 'LocationFeatureSpecification', name: a.title, value: true })),
+};
+
+const ways = [
+  {
+    href: '/cottages',
+    photo: 'cottage-3-a',
+    alt: 'Cottage 3 at Bayview Lodge',
+    title: 'Lakefront cottages',
+    text: 'Twelve housekeeping cottages with two or three bedrooms, full kitchens, air conditioning and a fire pit by the water.',
+    price: `From ${money(cottageRates.low.rows[0].night)} a night`,
+  },
+  {
+    href: '/chalets',
+    photo: 'chalet-c-a',
+    alt: 'Chalet C at Bayview Lodge',
+    title: 'Log chalets',
+    text: 'Log-built houses with a full kitchen and a bathtub. Room for four or six, a little more space and privacy.',
+    price: `Same rates as cottages`,
+  },
+  {
+    href: '/camping',
+    photo: 'camping-seasonal',
+    alt: 'RV sites in the Bayview Lodge trailer park',
+    title: 'RV camping',
+    text: 'Large serviced sites on fifty acres of lakefront, for a weekend or the whole season. 30 amp, water and sewer.',
+    price: `From ${money(shortTermRates.rows[3].day)} a night, seasonal from ${money(seasonalRates.from)}`,
+  },
+];
+---
+
+<Base title={site.name} overlayHeader jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="hero__media">
+      <Photo name="lake-1" alt="White Lake from the Bayview Lodge shoreline" ratio="auto" sizes="100vw" eager />
+    </div>
+    <div class="hero__scrim" aria-hidden="true"></div>
+    <div class="wrap hero__content">
+      <span class="eyebrow hero__eyebrow">White Lake, Ontario</span>
+      <h1>Cottages, chalets and RV sites on White Lake.</h1>
+      <p class="hero__lede">
+        A lakeside resort in the Ottawa Valley, about forty minutes from Kanata. Open May through mid-October.
+      </p>
+      <div class="btn-row">
+        <a class="btn btn--light" href="/contact#inquiry">Check availability</a>
+        <a class="btn btn--outline-light" href="/cottages">See the cottages</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="strip" aria-label="At a glance">
+    <div class="wrap">
+      <dl class="strip__list">
+        <div><dt>Season</dt><dd>May to October 15</dd></div>
+        <div><dt>Property</dt><dd>50 acres of lakefront</dd></div>
+        <div><dt>Check-in</dt><dd>4 p.m. cottages</dd></div>
+        <div><dt>Reservations</dt><dd><a href={site.phone.href}>{site.phone.display}</a></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <span class="eyebrow">Welcome</span>
+        <h2>Unhurried summers on one of the Valley's best fishing lakes.</h2>
+      </div>
+      <div class="measure lede-block">
+        <p class="lede">
+          Bayview Lodge sits on fifty acres of White Lake shoreline, about 60 kilometres west of Ottawa between Arnprior and
+          Calabogie. Come for a weekend in June, a week in August, or the whole summer.
+        </p>
+        <p>
+          Stay in a housekeeping cottage or a log chalet, bring the trailer for a weekend, or settle in for the whole season
+          on one of the largest RV sites on the lake. Rent a boat at the marina, cast for bass and pike, swim in the salt
+          water pool and end the day at your own fire pit.
+        </p>
+        <a class="text-link" href="/the-resort">About the resort</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Ways to stay</h2>
+        <p>All accommodation is self-catering, with a deck or site of your own and a fire pit.</p>
+      </div>
+      <ul class="ways">
+        {
+          ways.map((w) => (
+            <li>
+              <a href={w.href} class="way">
+                <Photo name={w.photo} alt={w.alt} ratio="4 / 3" sizes="(min-width: 1240px) 400px, (min-width: 800px) 33vw, 100vw" />
+                <div class="way__body">
+                  <h3>{w.title}</h3>
+                  <p>{w.text}</p>
+                  <p class="way__price">{w.price}</p>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split split--even split--center">
+      <Photo name="home-5" alt="Bayview Lodge on White Lake" ratio="4 / 5" sizes="(min-width: 900px) 50vw, 100vw" />
+      <div class="stack measure">
+        <span class="eyebrow">On the water</span>
+        <h2>A full marina, boats to rent and fish worth chasing.</h2>
+        <p>
+          White Lake holds largemouth and smallmouth bass, northern pike and walleye, and hosts several bass tournaments every
+          year. Our marina has boat slips, gas at the dock, boat storage and a fish cleaning station.
+        </p>
+        <p>
+          No boat of your own? Rent a fishing boat, a pontoon for the whole family or a kayak by the day or the week. Life
+          jackets and safety equipment are included.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--ghost" href="/boat-rentals">Boat rentals</a>
+          <a class="text-link" href="/white-lake">Fishing White Lake</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--dark">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Everything on site</h2>
+        <a class="text-link" href="/the-resort">Amenities, activities and hours</a>
+      </div>
+      <ul class="amenities">
+        {
+          amenities.map((a) => (
+            <li>
+              <h3>{a.title}</h3>
+              <p>{a.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div class="stack">
+        <span class="eyebrow">{site.rateYear} rates</span>
+        <h2>Clear prices, set for the season.</h2>
+        <p class="measure">
+          Peak season runs {cottageRates.peak.dates}, with weekly stays from Friday to Friday. Spring and fall stays start at
+          two nights. Pets are welcome for a flat {money(cottageRates.pets)} per stay.
+        </p>
+        <a class="text-link" href="/rates">All rates and policies</a>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <caption class="visually-hidden">Cottage and chalet rates, {site.rateYear}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Cottage or chalet</th>
+              <th scope="col" class="num">Spring and fall</th>
+              <th scope="col" class="num">Peak, weekly</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              cottageRates.low.rows.map((r, i) => (
+                <tr>
+                  <th scope="row">
+                    {r.unit.replace(' cottage or chalet', '')}
+                    <span class="sub">{r.guests} guests</span>
+                  </th>
+                  <td class="num">{money(r.night)} / night</td>
+                  <td class="num">{money(cottageRates.peak.rows[i].week)} / week</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        <p class="small">Canadian dollars. Applicable taxes extra.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint">
+    <div class="wrap split split--even split--center">
+      <div class="stack measure">
+        <span class="eyebrow">Getting here</span>
+        <h2>An easy drive from Ottawa.</h2>
+        <p>
+          Bayview Lodge is about forty minutes from the Canadian Tire Centre in Kanata. Groceries, an LCBO, golf, restaurants,
+          a pharmacy and the hospital are all within 24 kilometres.
+        </p>
+        <address class="addr">
+          {site.address.street}<br />
+          {site.address.locality}, {site.address.region} {site.address.postalCode}
+        </address>
+        <div class="btn-row">
+          <a class="btn" href={site.mapsUrl} target="_blank" rel="noopener">Open in Google Maps</a>
+          <a class="text-link" href="/contact#directions">Directions</a>
+        </div>
+      </div>
+      <Photo name="home-6" alt="The grounds at Bayview Lodge" ratio="4 / 3" sizes="(min-width: 900px) 50vw, 100vw" />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: min(100svh, 920px);
+    display: flex;
+    align-items: flex-end;
+    color: #fff;
+    background: var(--pine);
+    overflow: hidden;
+  }
+
+  .hero__media,
+  .hero__media :global(.photo),
+  .hero__media :global(picture),
+  .hero__media :global(.ph) {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .hero__media :global(.ph) {
+    background-color: var(--pine-2);
+    color: transparent;
+  }
+
+  .hero__scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to top, rgba(12, 22, 19, 0.78) 0%, rgba(12, 22, 19, 0.35) 45%, rgba(12, 22, 19, 0.1) 70%),
+      linear-gradient(to bottom, rgba(12, 22, 19, 0.45) 0%, transparent 25%);
+  }
+
+  .hero__content {
+    position: relative;
+    padding-top: 12rem;
+    padding-bottom: clamp(3rem, 8vw, 6rem);
+  }
+
+  .hero__eyebrow {
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .hero h1 {
+    max-width: 15ch;
+    color: #fff;
+  }
+
+  .hero__lede {
+    font-size: var(--step-1);
+    max-width: 44ch;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .strip {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .strip__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    margin: 0;
+  }
+
+  .strip__list > div {
+    padding: 1.5rem 1.5rem 1.5rem 0;
+  }
+
+  .strip__list > div + div {
+    border-left: 1px solid var(--line);
+    padding-left: 1.5rem;
+  }
+
+  @media (max-width: 760px) {
+    .strip__list {
+      grid-template-columns: 1fr 1fr;
+    }
+    .strip__list > div:nth-child(3) {
+      border-left: 0;
+      padding-left: 0;
+    }
+    .strip__list > div:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+    }
+  }
+
+  .strip dt {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .strip dd {
+    margin: 0.25rem 0 0;
+    font-family: var(--serif);
+    font-size: 1.3rem;
+  }
+
+  .strip dd a {
+    text-decoration: none;
+  }
+
+  .lede-block > * + * {
+    margin-top: 1.25rem;
+  }
+
+  .ways {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 2rem;
+  }
+
+  @media (min-width: 800px) {
+    .ways {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .way {
+    display: block;
+    height: 100%;
+    text-decoration: none;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    transition: border-color 0.2s ease;
+  }
+
+  .way:hover {
+    border-color: var(--ink);
+  }
+
+  .way:hover h3 {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  .way__body {
+    padding: 1.5rem;
+  }
+
+  .way__body p {
+    color: var(--ink-2);
+    font-size: 0.98rem;
+  }
+
+  .way__price {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    font-weight: 600;
+    font-size: 0.9rem !important;
+    color: var(--ink) !important;
+  }
+
+  .amenities {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  .amenities li {
+    padding: 1.75rem 1.75rem 1.75rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  .amenities h3 {
+    font-size: 1.3rem;
+    color: #fff;
+    margin-bottom: 0.5rem;
+  }
+
+  .amenities p {
+    font-size: 0.95rem;
+    color: #c9d6cf;
+  }
+
+  .addr {
+    font-style: normal;
+    font-family: var(--serif);
+    font-size: 1.35rem;
+    line-height: 1.4;
+  }
+</style>

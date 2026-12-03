@@ -1,0 +1,18 @@
+# Old Wix URLs -> new pages (keeps search rankings and bookmarks working)
+/campground                       /camping                301
+/cottages-1-6                     /cottages               301
+/cottages-7-12                    /cottages               301
+/cottage-rates                    /rates#cottages         301
+/seasonal-rates                   /rates#seasonal         301
+/short-term-rates                 /rates#short-term       301
+/amenities                        /the-resort#amenities   301
+/activities                       /the-resort#activities  301
+/resort-map                       /the-resort#map         301
+/snack-bar                        /the-resort#hours       301
+/copy-of-front-desk-store-hours   /the-resort#coffee-shop 301
+/contact-us                       /contact                301
+/availability                     /contact#inquiry        301
+/availability-seasonal            /contact#inquiry        301
+/copy-of-availability             /contact#inquiry        301
+/trailers-for-sale                /camping#for-sale       301
+/copy-of-*                        /camping#for-sale       301

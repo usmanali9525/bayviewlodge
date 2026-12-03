@@ -1,0 +1,116 @@
+---
+import { Picture, getImage } from 'astro:assets';
+import { photo } from '../lib/photos';
+
+interface Props {
+  name: string;
+  alt: string;
+  /** CSS aspect-ratio for the frame, e.g. "4 / 3". Image is cropped to fill. */
+  ratio?: string;
+  sizes?: string;
+  eager?: boolean;
+  /** Open a larger copy in the lightbox when clicked. */
+  zoom?: boolean;
+  caption?: string;
+  class?: string;
+  position?: string;
+}
+
+const {
+  name,
+  alt,
+  ratio = '3 / 2',
+  sizes = '(min-width: 1240px) 600px, (min-width: 900px) 50vw, 100vw',
+  eager = false,
+  zoom = false,
+  caption,
+  class: className,
+  position = 'center',
+} = Astro.props;
+
+const src = photo(name);
+const full = src && zoom ? await getImage({ src, width: Math.min(src.width, 2000), format: 'webp' }) : undefined;
+const widths = src ? [400, 640, 960, 1280, 1600, 2000].filter((w) => w <= src.width) : [];
+if (src && !widths.includes(src.width) && src.width < 2000) widths.push(src.width);
+---
+
+<figure class:list={['photo', className, { 'photo--zoom': !!full }]} style={`--ratio: ${ratio}; --pos: ${position}`}>
+  {
+    src ? (
+      full ? (
+        <button type="button" class="photo__btn" data-lightbox={full.src} data-alt={alt} aria-label={`Enlarge photo: ${alt}`}>
+          <Picture
+            src={src}
+            alt={alt}
+            widths={widths}
+            sizes={sizes}
+            formats={['avif', 'webp']}
+            loading={eager ? 'eager' : 'lazy'}
+            fetchpriority={eager ? 'high' : 'auto'}
+            decoding="async"
+          />
+        </button>
+      ) : (
+        <Picture
+          src={src}
+          alt={alt}
+          widths={widths}
+          sizes={sizes}
+          formats={['avif', 'webp']}
+          loading={eager ? 'eager' : 'lazy'}
+          fetchpriority={eager ? 'high' : 'auto'}
+          decoding="async"
+        />
+      )
+    ) : (
+      <div class="ph" role="img" aria-label={alt}>
+        <span>{alt}</span>
+      </div>
+    )
+  }
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .photo {
+    margin: 0;
+    position: relative;
+  }
+
+  .photo :global(picture),
+  .photo .ph,
+  .photo__btn {
+    display: block;
+    aspect-ratio: var(--ratio);
+    overflow: hidden;
+    background: var(--paper-3);
+  }
+
+  .photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--pos);
+  }
+
+  .photo__btn {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    cursor: zoom-in;
+  }
+
+  .photo__btn :global(img) {
+    transition: transform 0.5s ease;
+  }
+
+  .photo__btn:hover :global(img) {
+    transform: scale(1.02);
+  }
+
+  figcaption {
+    font-size: var(--step--1);
+    color: var(--muted);
+    padding-top: 0.6rem;
+  }
+</style>

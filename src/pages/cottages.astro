@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import UnitGrid from '../components/UnitGrid.astro';
+import StayDetails from '../components/StayDetails.astro';
+import { cottages } from '../data/site';
+
+const twoBed = cottages.filter((c) => c.bedrooms === 2).length;
+const threeBed = cottages.length - twoBed;
+---
+
+<Base
+  title="Lakefront Cottages"
+  description="Twelve lakefront housekeeping cottages on White Lake, Ontario. Two and three bedrooms, full kitchens, air conditioning, barbecue and fire pit."
+  image="cottage-3-a"
+>
+  <PageHeader
+    eyebrow="Accommodation"
+    title="Lakefront cottages"
+    lede={`Twelve housekeeping cottages along the shore of White Lake: ${twoBed} with two bedrooms for up to four guests, and ${threeBed} with three bedrooms for up to six. Each one is fully equipped for cooking, with a deck, a barbecue and a fire pit of its own.`}
+    photo="cottage-1-a"
+    photoAlt="Cottage 1 at Bayview Lodge"
+  >
+    <div class="btn-row">
+      <a class="btn" href="/contact?stay=cottage#inquiry">Check availability</a>
+      <a class="btn btn--ghost" href="/rates#cottages">See rates</a>
+    </div>
+  </PageHeader>
+
+  <StayDetails />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>The cottages</h2>
+        <p>Select a photo to enlarge it. If you have a favourite cottage, mention it in your inquiry.</p>
+      </div>
+      <UnitGrid units={cottages} filter />
+    </div>
+  </section>
+</Base>

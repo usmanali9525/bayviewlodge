@@ -1,0 +1,157 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import InquiryForm from '../components/InquiryForm.astro';
+import { site } from '../data/site';
+---
+
+<Base
+  title="Contact and Directions"
+  description="Contact Bayview Lodge Resort on White Lake, Ontario. Check availability, call the front desk, or get directions from Ottawa and the United States."
+>
+  <PageHeader
+    eyebrow="Contact"
+    title="Check availability"
+    lede="Tell us when you would like to come and what you are looking for, and we will reply by email with availability and your deposit. Prefer the phone? Call the front desk during open hours."
+  />
+
+  <section class="section section--tint" id="inquiry">
+    <div class="wrap split">
+      <aside class="stack contact-card">
+        <div>
+          <h2 class="h4">Front desk</h2>
+          <p>
+            <a class="big-link" href={site.phone.href}>{site.phone.display}</a><br />
+            Toll free <a href={site.tollFree.href}>{site.tollFree.display}</a>
+          </p>
+        </div>
+        <div>
+          <h2 class="h4">Email</h2>
+          <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+        </div>
+        <div>
+          <h2 class="h4">Address</h2>
+          <address>
+            {site.name}<br />
+            {site.address.street}<br />
+            {`${site.address.locality}, ${site.address.region} ${site.address.postalCode}`}<br />
+            {site.address.country}
+          </address>
+        </div>
+        <p class="small"><a href="/the-resort#hours">Front desk hours</a></p>
+      </aside>
+
+      <div class="panel">
+        <div class="status-banner" data-query-status hidden></div>
+        <InquiryForm />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="directions">
+    <div class="wrap split">
+      <div class="stack">
+        <span class="eyebrow">Getting here</span>
+        <h2>Directions</h2>
+        <h3 class="h4">From Ottawa</h3>
+        <p>
+          About an hour west of downtown, or forty minutes from the Canadian Tire Centre in Kanata. Enter the address into your
+          GPS or open it in Google Maps.
+        </p>
+        <h3 class="h4">From the United States</h3>
+        <p>About 90 miles from the Thousand Islands Bridge.</p>
+        <ol class="steps">
+          <li>Highway 401 east to Brockville</li>
+          <li>Highway 29 north through Smiths Falls, Carleton Place and Pakenham</li>
+          <li>Highway 20, then follow the signs for Bayview Lodge</li>
+        </ol>
+        <a class="btn" href={site.mapsUrl} target="_blank" rel="noopener">Open in Google Maps</a>
+      </div>
+      <div class="map-frame">
+        <iframe
+          title="Map showing Bayview Lodge Resort on White Lake"
+          src={site.mapsEmbed}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen></iframe>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Messages for visitors without JavaScript-based submission (form fallback redirects here).
+  const el = document.querySelector<HTMLElement>('[data-query-status]');
+  const status = new URLSearchParams(location.search).get('status');
+  const messages: Record<string, string> = {
+    error: 'Please check your name and email address, then try again.',
+    unavailable: 'Online sending is not available right now. Please email or call us using the details on this page.',
+  };
+  if (el && status && messages[status]) {
+    el.textContent = messages[status];
+    el.hidden = false;
+  }
+</script>
+
+<style>
+  .h4 {
+    font-size: var(--step-1);
+    margin-bottom: 0.4rem;
+  }
+
+  .contact-card > div {
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .big-link {
+    font-family: var(--serif);
+    font-size: var(--step-2);
+    text-decoration: none;
+  }
+
+  address {
+    font-style: normal;
+  }
+
+  .status-banner {
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.25rem;
+    border-left: 2px solid var(--rust);
+    background: var(--paper-2);
+  }
+
+  .steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+    border-top: 1px solid var(--line);
+  }
+
+  .steps li {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .steps li::before {
+    content: counter(step);
+    font-family: var(--serif);
+    color: var(--rust);
+  }
+
+  .map-frame {
+    border: 1px solid var(--line);
+    background: var(--paper-3);
+    aspect-ratio: 4 / 3;
+  }
+
+  .map-frame iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+</style>

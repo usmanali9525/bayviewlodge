@@ -1,0 +1,321 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site, cottageRates, shortTermRates, seasonalRates, stayTimes, money } from '../data/site';
+
+const seasons = [cottageRates.peak, cottageRates.low];
+const shortPeriods = [...new Set(shortTermRates.rows.map((r) => r.period))];
+---
+
+<Base
+  title={`${site.rateYear} Rates`}
+  description={`${site.rateYear} rates for lakefront cottages, log chalets, short-term and seasonal RV sites at Bayview Lodge on White Lake, Ontario.`}
+>
+  <PageHeader
+    eyebrow={`${site.rateYear} season`}
+    title="Rates and policies"
+    lede="All prices are in Canadian dollars, and applicable taxes are extra. Rates may change without notice. Your confirmed rate is the one quoted at booking."
+  >
+    <nav class="jump" aria-label="On this page">
+      <a href="#cottages">Cottages and chalets</a>
+      <a href="#short-term">Short-term RV</a>
+      <a href="#seasonal">Seasonal RV</a>
+      <a href="/boat-rentals#rates">Boat rentals</a>
+    </nav>
+  </PageHeader>
+
+  <section class="section section--tint" id="cottages">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Cottages and chalets</h2>
+        <p>Check-in at {stayTimes.checkIn}, or earlier if your unit is ready. Check-out by {stayTimes.checkOut}</p>
+      </div>
+
+      <div class="rate-grid">
+        {
+          seasons.map((s) => (
+            <div class="panel">
+              <h3>{s.label}</h3>
+              <p class="small">{s.dates}</p>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Unit</th>
+                      <th scope="col" class="num">Night</th>
+                      <th scope="col" class="num">Week</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {s.rows.map((r) => (
+                      <tr>
+                        <th scope="row">
+                          {r.unit}
+                          <span class="sub">{r.guests} guests</span>
+                        </th>
+                        <td class="num">{money(r.night)}</td>
+                        <td class="num">{money(r.week)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p class="rule">{s.rule}</p>
+            </div>
+          ))
+        }
+      </div>
+
+      <dl class="facts policies">
+        <div>
+          <dt>Deposit, weekly stay</dt>
+          <dd>{money(cottageRates.deposit.week)}</dd>
+        </div>
+        <div>
+          <dt>Deposit, weekend</dt>
+          <dd>{money(cottageRates.deposit.weekend)}</dd>
+        </div>
+        <div>
+          <dt>Pets</dt>
+          <dd>{money(cottageRates.pets)} per stay</dd>
+        </div>
+        <div>
+          <dt>Bedding</dt>
+          <dd>Bring your own</dd>
+        </div>
+      </dl>
+      <p class="small">Deposits confirm your reservation and are non-refundable.</p>
+    </div>
+  </section>
+
+  <section class="section" id="short-term">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Short-term RV sites</h2>
+        <p>
+          For one or two adults and their dependent children. Hard-sided RVs and trailers with washrooms only. Check-in after
+          {shortTermRates.checkIn}, check-out by {shortTermRates.checkOut}
+        </p>
+      </div>
+
+      <div class="rate-grid">
+        <div>
+          <div class="table-wrap">
+            <table class="table">
+              <caption>Site fees</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Site</th>
+                  <th scope="col" class="num">Night</th>
+                  <th scope="col" class="num">Week</th>
+                </tr>
+              </thead>
+              {
+                shortPeriods.map((p) => (
+                  <tbody>
+                    <tr class="group">
+                      <th scope="rowgroup" colspan="3">{p}</th>
+                    </tr>
+                    {shortTermRates.rows
+                      .filter((r) => r.period === p)
+                      .map((r) => (
+                        <tr>
+                          <th scope="row">{r.site}</th>
+                          <td class="num">{money(r.day)}</td>
+                          <td class="num">{money(r.week)}</td>
+                        </tr>
+                      ))}
+                  </tbody>
+                ))
+              }
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="table-wrap">
+            <table class="table">
+              <caption>Extras</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Item</th>
+                  <th scope="col" class="num">Night</th>
+                  <th scope="col" class="num">Week</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  shortTermRates.extras.map((r) => (
+                    <tr>
+                      <th scope="row">{r.item}</th>
+                      <td class="num">{money(r.day)}</td>
+                      <td class="num">{money(r.week)}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <caption>Visitors</caption>
+              <tbody>
+                {
+                  shortTermRates.visitors.map((r) => (
+                    <tr>
+                      <th scope="row">{r.item}</th>
+                      <td class="num">{money(r.price)}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="small">All visitors must register at the front desk.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" id="seasonal">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Seasonal RV sites</h2>
+        <p>{seasonalRates.dates}. For one or two adults and their dependent children.</p>
+      </div>
+
+      <div class="rate-grid">
+        <div class="panel">
+          <p class="eyebrow">Seasonal site</p>
+          <p class="big">From {money(seasonalRates.from)}</p>
+          <p>{seasonalRates.hydro}</p>
+          <hr />
+          <div class="table-wrap">
+            <table class="table">
+              <caption>Deposits</caption>
+              <tbody>
+                {
+                  seasonalRates.deposits.map((d) => (
+                    <tr>
+                      <th scope="row">
+                        {d.item}
+                        <span class="sub">{d.note}</span>
+                      </th>
+                      <td class="num">{money(d.price)}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table">
+            <caption>Boat slips, per boat per season</caption>
+            <thead>
+              <tr>
+                <th scope="col">Slip</th>
+                <th scope="col" class="num">Season</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                seasonalRates.docks.map((d) => (
+                  <tr>
+                    <th scope="row">{d.item}</th>
+                    <td class="num">{money(d.price)}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+          <p class="small">Boat slips are available to trailer park customers only.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split split--center">
+      <h2>Ready to book?</h2>
+      <div class="stack">
+        <p class="lede">
+          Send us your dates and we will confirm availability and your deposit by email, or call the front desk at
+          <a href={site.phone.href}>{site.phone.display}</a>.
+        </p>
+        <div class="btn-row">
+          <a class="btn" href="/contact#inquiry">Check availability</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .jump a {
+    font-weight: 600;
+    font-size: 0.92rem;
+  }
+
+  .rate-grid {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    margin-bottom: 2rem;
+  }
+
+  @media (min-width: 900px) {
+    .rate-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .rate-grid .table-wrap + .table-wrap {
+    margin-top: 2rem;
+  }
+
+  .panel h3 {
+    margin-bottom: 0.25rem;
+  }
+
+  .panel .small {
+    margin-bottom: 1.25rem;
+  }
+
+  .rule {
+    margin-top: 1rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .group th {
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--rust);
+    padding-top: 1.5rem;
+  }
+
+  .big {
+    font-family: var(--serif);
+    font-size: var(--step-3);
+    line-height: 1.1;
+    margin-bottom: 0.75rem;
+  }
+
+  .panel hr {
+    margin: 1.5rem 0;
+  }
+
+  .policies {
+    margin-bottom: 1rem;
+  }
+</style>

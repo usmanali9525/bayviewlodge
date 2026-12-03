@@ -1,0 +1,253 @@
+---
+import { site } from '../data/site';
+
+const stayTypes = [
+  { value: 'cottage', label: 'Lakefront cottage' },
+  { value: 'chalet', label: 'Log chalet' },
+  { value: 'rv-short', label: 'RV site, short term' },
+  { value: 'rv-seasonal', label: 'RV site, seasonal' },
+  { value: 'boat', label: 'Boat rental' },
+  { value: 'other', label: 'General question' },
+];
+---
+
+<form class="inquiry" action="/api/inquiry" method="post" novalidate data-inquiry data-email={site.email}>
+  <div class="grid">
+    <div class="field span-2">
+      <label for="f-stay">I'm interested in</label>
+      <select id="f-stay" name="stay" required>
+        {stayTypes.map((t) => <option value={t.value}>{t.label}</option>)}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="f-name">Full name</label>
+      <input id="f-name" name="name" autocomplete="name" required maxlength="120" />
+    </div>
+    <div class="field">
+      <label for="f-email">Email</label>
+      <input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200" />
+    </div>
+    <div class="field">
+      <label for="f-phone">Phone <span class="hint">(optional)</span></label>
+      <input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" />
+    </div>
+    <div class="field">
+      <label for="f-guests">Guests</label>
+      <input id="f-guests" name="guests" type="number" min="1" max="20" inputmode="numeric" placeholder="e.g. 4" />
+    </div>
+
+    <div class="field">
+      <label for="f-arrive">Arrival</label>
+      <input id="f-arrive" name="arrive" type="date" />
+    </div>
+    <div class="field">
+      <label for="f-depart">Departure</label>
+      <input id="f-depart" name="depart" type="date" />
+    </div>
+
+    <fieldset class="field span-2 checks">
+      <legend>Anything else we should know?</legend>
+      <label><input type="checkbox" name="pets" value="yes" /> Bringing a pet</label>
+      <label><input type="checkbox" name="boat" value="yes" /> Bringing a boat</label>
+    </fieldset>
+
+    <div class="field span-2">
+      <label for="f-message">Message</label>
+      <textarea id="f-message" name="message" maxlength="4000" placeholder="Preferred cottage, flexible dates, questions about the resort."></textarea>
+    </div>
+
+    <div class="hp" aria-hidden="true">
+      <label for="f-company">Leave this field empty</label>
+      <input id="f-company" name="company" tabindex="-1" autocomplete="off" />
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" type="submit" data-submit>Send inquiry</button>
+    <p class="small">
+      We reply by email, usually within one business day. For stays in the next few days, please call
+      <a href={site.phone.href}>{site.phone.display}</a>.
+    </p>
+  </div>
+
+  <div class="status" role="status" aria-live="polite" data-status hidden></div>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-inquiry]');
+
+  if (form) {
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const arrive = form.querySelector<HTMLInputElement>('#f-arrive')!;
+    const depart = form.querySelector<HTMLInputElement>('#f-depart')!;
+    const stay = form.querySelector<HTMLSelectElement>('#f-stay')!;
+
+    // Preselect from ?stay=cottage etc.
+    const preset = new URLSearchParams(location.search).get('stay');
+    if (preset && [...stay.options].some((o) => o.value === preset)) stay.value = preset;
+
+    const today = new Date().toISOString().slice(0, 10);
+    arrive.min = today;
+    depart.min = today;
+    arrive.addEventListener('change', () => {
+      depart.min = arrive.value || today;
+      if (depart.value && depart.value < arrive.value) depart.value = '';
+    });
+
+    const show = (html: string, kind: 'ok' | 'error' | 'info') => {
+      status.hidden = false;
+      status.dataset.kind = kind;
+      status.innerHTML = html;
+      status.focus?.();
+    };
+
+    const mailtoFor = (data: FormData) => {
+      const label = stay.options[stay.selectedIndex]?.text ?? '';
+      const field = (label: string, key: string) => {
+        const v = data.get(key);
+        return typeof v === 'string' && v ? `${label}: ${v}` : null;
+      };
+      const lines = [
+        `Interested in: ${label}`,
+        field('Name', 'name'),
+        field('Email', 'email'),
+        field('Phone', 'phone'),
+        field('Guests', 'guests'),
+        field('Arrival', 'arrive'),
+        field('Departure', 'depart'),
+        data.get('pets') ? 'Bringing a pet' : null,
+        data.get('boat') ? 'Bringing a boat' : null,
+        '',
+        String(data.get('message') ?? ''),
+      ].filter((l): l is string => l !== null);
+      const subject = `Website inquiry: ${label}`;
+      return `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+      const data = new FormData(form);
+      submit.disabled = true;
+      submit.textContent = 'Sending…';
+
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: data,
+        });
+        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+
+        if (res.ok && body.ok) {
+          form.reset();
+          show(
+            '<strong>Thank you. Your inquiry has been sent.</strong> We will reply by email, usually within one business day.',
+            'ok',
+          );
+        } else if (body.error === 'not_configured') {
+          const href = mailtoFor(data);
+          show(
+            `Online sending is not set up yet. <a href="${href}">Open your email app with this inquiry filled in</a>, or call us.`,
+            'info',
+          );
+          window.location.href = href;
+        } else {
+          show('Please check your name and email address, then try again.', 'error');
+        }
+      } catch {
+        show(`We could not send your message. Please email <a href="mailto:${form.dataset.email}">${form.dataset.email}</a> or call us.`, 'error');
+      } finally {
+        submit.disabled = false;
+        submit.textContent = 'Send inquiry';
+      }
+    });
+  }
+</script>
+
+<style>
+  .grid {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .span-2 {
+      grid-column: span 2;
+    }
+  }
+
+  fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  .checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+  }
+
+  .checks legend {
+    margin-bottom: 0.5rem;
+    width: 100%;
+  }
+
+  .checks label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 400;
+    font-size: 1rem;
+    color: var(--ink);
+  }
+
+  .checks input {
+    width: 1.15rem;
+    height: 1.15rem;
+    min-height: 0;
+    padding: 0;
+    accent-color: var(--pine);
+  }
+
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 1.75rem;
+  }
+
+  .actions .small {
+    flex: 1 1 18rem;
+    margin: 0;
+  }
+
+  .status {
+    margin-top: 1.5rem;
+    padding: 1rem 1.25rem;
+    border-left: 2px solid var(--pine);
+    background: var(--paper-2);
+  }
+
+  .status[data-kind='error'] {
+    border-color: var(--rust);
+  }
+</style>

@@ -1,0 +1,344 @@
+---
+import { nav, site } from '../data/site';
+
+interface Props {
+  /** Transparent header laid over a full-bleed hero photo. */
+  overlay?: boolean;
+}
+const { overlay = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
+---
+
+<header class:list={['site-header', { 'site-header--overlay': overlay }]} data-header>
+  <div class="topbar">
+    <div class="wrap topbar__inner">
+      <span>White Lake, Ontario. Open May to {site.season.close}.</span>
+      <span class="topbar__contact">
+        <a href={site.phone.href}>{site.phone.display}</a>
+        <a href={site.tollFree.href} class="hide-sm">Toll free {site.tollFree.display}</a>
+      </span>
+    </div>
+  </div>
+
+  <div class="wrap bar">
+    <a href="/" class="brand" aria-label={`${site.name}, home`}>
+      <span class="brand__name">Bayview Lodge</span>
+      <span class="brand__sub">Resort on White Lake</span>
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-menu" data-nav-toggle>
+        <span class="nav__toggle-label">Menu</span>
+        <span class="nav__toggle-icon" aria-hidden="true"></span>
+      </button>
+      <div class="nav__menu" id="nav-menu" data-nav-menu>
+        <ul>
+          {
+            nav.map((item) => (
+              <li>
+                <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <a href="/contact#inquiry" class="btn nav__cta">Check availability</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-nav-menu]');
+  const header = document.querySelector<HTMLElement>('[data-header]');
+
+  if (toggle && menu && header) {
+    const setOpen = (open: boolean) => {
+      if (open) {
+        document.documentElement.style.setProperty('--header-h', `${header.getBoundingClientRect().bottom}px`);
+      }
+      toggle.setAttribute('aria-expanded', String(open));
+      const label = toggle.querySelector('.nav__toggle-label');
+      if (label) label.textContent = open ? 'Close' : 'Menu';
+      header.classList.toggle('is-open', open);
+      document.body.classList.toggle('nav-open', open);
+    };
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && header.classList.contains('is-open')) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    window.matchMedia('(min-width: 1080px)').addEventListener('change', (e) => e.matches && setOpen(false));
+  }
+
+  // Overlay header turns solid once the page scrolls past the hero top.
+  if (header?.classList.contains('site-header--overlay')) {
+    const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 40);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    transition:
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      color 0.25s ease;
+  }
+
+  .site-header--overlay {
+    position: fixed;
+    inset: 0 0 auto 0;
+    background: transparent;
+    border-color: transparent;
+    color: #fff;
+  }
+
+  .site-header--overlay.is-scrolled,
+  .site-header--overlay.is-open {
+    background: var(--paper);
+    border-color: var(--line);
+    color: var(--ink);
+  }
+
+  .topbar {
+    font-size: 0.8rem;
+    background: var(--pine);
+    color: var(--pine-ink);
+  }
+
+  .site-header--overlay .topbar {
+    background: rgba(15, 28, 25, 0.35);
+  }
+
+  .site-header--overlay.is-scrolled .topbar,
+  .site-header--overlay.is-open .topbar {
+    background: var(--pine);
+  }
+
+  .topbar__inner {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.45rem;
+  }
+
+  .topbar__contact {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  .topbar a {
+    text-decoration: none;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .topbar a:hover {
+    text-decoration: underline;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    min-height: 4.75rem;
+  }
+
+  .brand {
+    display: grid;
+    text-decoration: none;
+    line-height: 1.1;
+  }
+
+  .brand__name {
+    font-family: var(--serif);
+    font-size: 1.6rem;
+    font-weight: 450;
+    letter-spacing: -0.01em;
+  }
+
+  .brand__sub {
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.75;
+    margin-top: 0.2rem;
+  }
+
+  .nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .nav ul a {
+    display: block;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.93rem;
+    font-weight: 500;
+    text-decoration: none;
+    position: relative;
+  }
+
+  .nav ul a::after {
+    content: '';
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.3rem;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s ease;
+  }
+
+  .nav ul a:hover::after,
+  .nav ul a[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+
+  .nav__menu {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .nav__cta {
+    min-height: 2.75rem;
+    padding-inline: 1.15rem;
+  }
+
+  .site-header--overlay:not(.is-scrolled):not(.is-open) .nav__cta {
+    background: #fff;
+    color: var(--ink);
+    border-color: #fff;
+  }
+
+  .nav__toggle {
+    display: none;
+  }
+
+  @media (max-width: 1079px) {
+    .nav__toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: none;
+      border: 1px solid currentColor;
+      border-radius: var(--radius);
+      color: inherit;
+      font: 600 0.85rem var(--sans);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.6rem 0.9rem;
+      cursor: pointer;
+    }
+
+    .nav__toggle-icon,
+    .nav__toggle-icon::before {
+      display: block;
+      width: 18px;
+      height: 1.5px;
+      background: currentColor;
+      position: relative;
+      transition: transform 0.2s ease;
+    }
+
+    .nav__toggle-icon::before {
+      content: '';
+      position: absolute;
+      top: 6px;
+    }
+
+    .nav__toggle-icon {
+      transform: translateY(-3px);
+    }
+
+    .is-open .nav__toggle-icon {
+      transform: translateY(0) rotate(45deg);
+    }
+
+    .is-open .nav__toggle-icon::before {
+      top: 0;
+      transform: rotate(-90deg);
+    }
+
+    .nav__menu {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: var(--header-h, 7rem);
+      bottom: 0;
+      background: var(--paper);
+      color: var(--ink);
+      flex-direction: column;
+      align-items: stretch;
+      padding: 1rem var(--gutter) 2rem;
+      overflow-y: auto;
+      border-top: 1px solid var(--line);
+    }
+
+    .is-open .nav__menu {
+      display: flex;
+    }
+
+    .nav ul {
+      flex-direction: column;
+    }
+
+    .nav ul a {
+      font-family: var(--serif);
+      font-size: 1.6rem;
+      padding: 0.8rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav ul a::after {
+      display: none;
+    }
+
+    .nav ul a[aria-current='page'] {
+      color: var(--rust);
+    }
+
+    .nav__cta {
+      margin-top: 1rem;
+      min-height: 3.25rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hide-sm {
+      display: none;
+    }
+    .topbar__inner > span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+</style>
+
+<style is:global>
+  body.nav-open {
+    overflow: hidden;
+  }
+</style>

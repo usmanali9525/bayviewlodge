@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bayviewlodge",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page",
+    // Only the inquiry endpoint runs code; every page is served as a static file.
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true },
+  "vars": {
+    // Where booking inquiries are delivered once RESEND_API_KEY is set.
+    "INQUIRY_TO": "bayviewlodge@campinginontario.ca",
+    "INQUIRY_FROM": "Bayview Lodge Website <website@bayviewlodge.ca>"
+  }
+  // Secret (not stored here):  npx wrangler secret put RESEND_API_KEY
+}

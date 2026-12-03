@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import UnitGrid from '../components/UnitGrid.astro';
+import StayDetails from '../components/StayDetails.astro';
+import { chalets, site } from '../data/site';
+
+const open = chalets.filter((c) => c.available !== false).map((c) => c.name.replace('Chalet ', ''));
+---
+
+<Base
+  title="Log Chalets"
+  description="Log-built chalets on White Lake, Ontario, with full kitchens and a bathtub. Two and three bedrooms for four or six guests."
+  image="chalet-c-a"
+>
+  <PageHeader
+    eyebrow="Accommodation"
+    title="Log chalets"
+    lede="Four log-built houses with full facilities, including a bathtub. Two bedrooms for four guests or three bedrooms for six, with heat for spring and fall and air conditioning for summer."
+    photo="chalet-c-a"
+    photoAlt="Chalet C at Bayview Lodge"
+  >
+    <div class="btn-row">
+      <a class="btn" href="/contact?stay=chalet#inquiry">Check availability</a>
+      <a class="btn btn--ghost" href="/rates#cottages">See rates</a>
+    </div>
+  </PageHeader>
+
+  <StayDetails extra={['Built as log homes, with a bathtub']} />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>The chalets</h2>
+        <p>
+          For {site.rateYear}, Chalets {open.join(' and ')} are available to book. Chalets are priced the same as cottages of the same size.
+        </p>
+      </div>
+      <UnitGrid units={chalets} />
+    </div>
+  </section>
+</Base>

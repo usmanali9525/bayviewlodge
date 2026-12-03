@@ -1,0 +1,194 @@
+---
+import Photo from './Photo.astro';
+import { site, type Unit } from '../data/site';
+
+interface Props {
+  units: Unit[];
+  filter?: boolean;
+}
+
+const { units, filter = false } = Astro.props;
+---
+
+{
+  filter && (
+    <div class="unit-filter" role="group" aria-label="Filter by size" data-unit-filter>
+      <button type="button" aria-pressed="true" data-size="all">
+        All {units.length}
+      </button>
+      <button type="button" aria-pressed="false" data-size="2">
+        2 bedroom
+      </button>
+      <button type="button" aria-pressed="false" data-size="3">
+        3 bedroom
+      </button>
+    </div>
+  )
+}
+
+<ul class="units" data-units>
+  {
+    units.map((u) => (
+      <li class:list={['unit', { 'unit--closed': u.available === false }]} id={u.id} data-bedrooms={u.bedrooms}>
+        <div class="unit__photos" data-gallery>
+          <Photo
+            name={u.photos[0]}
+            alt={u.name}
+            ratio="3 / 2"
+            sizes="(min-width: 1240px) 600px, (min-width: 800px) 50vw, 100vw"
+            zoom
+          />
+          <div class="unit__thumbs" style={`--n: ${Math.max(u.photos.length - 1, 1)}`}>
+            {u.photos.slice(1).map((p, i) => (
+              <Photo
+                name={p}
+                alt={`${u.name}, photo ${i + 2}`}
+                ratio="3 / 2"
+                sizes="(min-width: 1240px) 200px, (min-width: 800px) 16vw, 33vw"
+                zoom
+              />
+            ))}
+          </div>
+        </div>
+        <div class="unit__body">
+          <div class="unit__head">
+            <h3>{u.name}</h3>
+            {u.available === false && <span class="unit__badge">Not available in {site.rateYear}</span>}
+          </div>
+          <dl class="unit__specs">
+            <div>
+              <dt>Bedrooms</dt>
+              <dd>{u.bedrooms}</dd>
+            </div>
+            <div>
+              <dt>Sleeps</dt>
+              <dd>{u.sleeps}</dd>
+            </div>
+            <div>
+              <dt>Beds</dt>
+              <dd>{u.beds}</dd>
+            </div>
+          </dl>
+          {u.note && <p class="small">{u.note}</p>}
+        </div>
+      </li>
+    ))
+  }
+</ul>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-unit-filter]').forEach((group) => {
+    const list = group.nextElementSibling as HTMLElement | null;
+    if (!list) return;
+    group.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-size]');
+      if (!btn) return;
+      const size = btn.dataset.size;
+      group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      list.querySelectorAll<HTMLElement>('[data-bedrooms]').forEach((li) => {
+        li.hidden = size !== 'all' && li.dataset.bedrooms !== size;
+      });
+    });
+  });
+</script>
+
+<style>
+  .unit-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .unit-filter button {
+    font: 500 0.9rem var(--sans);
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .unit-filter button[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+
+  .units {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4rem) clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  @media (min-width: 800px) {
+    .units {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .unit[hidden] {
+    display: none;
+  }
+
+  .unit__thumbs {
+    display: grid;
+    grid-template-columns: repeat(var(--n), 1fr);
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .unit__body {
+    padding-top: 1.25rem;
+  }
+
+  .unit__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .unit__head h3 {
+    margin: 0;
+  }
+
+  .unit__badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--rust);
+    border: 1px solid currentColor;
+    padding: 0.2rem 0.5rem;
+  }
+
+  .unit--closed .unit__photos {
+    opacity: 0.7;
+  }
+
+  .unit__specs {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 1.75rem;
+    margin: 0 0 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .unit__specs dt {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .unit__specs dd {
+    margin: 0.15rem 0 0;
+  }
+</style>

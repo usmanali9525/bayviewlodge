@@ -1,0 +1,152 @@
+---
+import { site } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-cta">
+      <h2>Plan your stay on White Lake.</h2>
+      <div class="btn-row">
+        <a class="btn btn--light" href="/contact#inquiry">Check availability</a>
+        <a class="btn btn--outline-light" href={site.phone.href}>Call {site.phone.display}</a>
+      </div>
+    </div>
+
+    <div class="footer-grid">
+      <div>
+        <p class="footer-brand">Bayview Lodge</p>
+        <address>
+          {site.address.street}<br />
+          {`${site.address.locality}, ${site.address.region} ${site.address.postalCode}`}<br />
+          {site.address.country}
+        </address>
+        <p><a href={site.mapsUrl} rel="noopener" target="_blank">Get directions</a></p>
+      </div>
+
+      <div>
+        <h3>Contact</h3>
+        <ul>
+          <li><a href={site.phone.href}>{site.phone.display}</a></li>
+          <li><a href={site.tollFree.href}>Toll free {site.tollFree.display}</a></li>
+          <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>Stay</h3>
+        <ul>
+          <li><a href="/cottages">Lakefront cottages</a></li>
+          <li><a href="/chalets">Log chalets</a></li>
+          <li><a href="/camping">RV camping</a></li>
+          <li><a href="/rates">{site.rateYear} rates</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>Explore</h3>
+        <ul>
+          <li><a href="/boat-rentals">Boat rentals</a></li>
+          <li><a href="/the-resort">Amenities and activities</a></li>
+          <li><a href="/white-lake">Fishing White Lake</a></li>
+          <li><a href="/contact">Contact and directions</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-legal">
+      <p>&copy; {year} {site.legalName} All prices in Canadian dollars; applicable taxes extra.</p>
+      <p>HST {site.hst}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--pine);
+    color: var(--pine-ink);
+    padding-top: clamp(3.5rem, 7vw, 6rem);
+  }
+
+  .site-footer a {
+    text-decoration: none;
+  }
+
+  .site-footer a:hover {
+    text-decoration: underline;
+  }
+
+  .footer-cta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 1.5rem 3rem;
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .footer-cta h2 {
+    margin: 0;
+    max-width: 16ch;
+    color: #fff;
+  }
+
+  .footer-cta .btn-row {
+    margin: 0;
+  }
+
+  .footer-grid {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+    font-size: 0.95rem;
+  }
+
+  .footer-brand {
+    font-family: var(--serif);
+    font-size: 1.5rem;
+    color: #fff;
+    margin-bottom: 0.75rem;
+  }
+
+  address {
+    font-style: normal;
+    margin-bottom: 1rem;
+    line-height: 1.6;
+  }
+
+  h3 {
+    font-family: var(--sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #b9c9c0;
+    margin-bottom: 1rem;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding-block: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    font-size: 0.8rem;
+    color: #b9c9c0;
+  }
+
+  .footer-legal p {
+    margin: 0;
+  }
+</style>

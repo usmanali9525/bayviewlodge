@@ -1,0 +1,2 @@
+# Copy to .dev.vars for local testing of the inquiry form with `npm run preview`.
+RESEND_API_KEY=

@@ -1,0 +1,151 @@
+---
+// One shared <dialog> for every zoomable photo on the page.
+---
+
+<dialog class="lightbox" data-lightbox-dialog aria-label="Photo viewer">
+  <form method="dialog">
+    <button class="lightbox__close" aria-label="Close photo">Close</button>
+  </form>
+  <button class="lightbox__nav lightbox__nav--prev" type="button" data-lb-prev aria-label="Previous photo">&larr;</button>
+  <img alt="" data-lightbox-img />
+  <button class="lightbox__nav lightbox__nav--next" type="button" data-lb-next aria-label="Next photo">&rarr;</button>
+  <p class="lightbox__caption" data-lightbox-caption></p>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox-dialog]');
+  const img = dialog?.querySelector<HTMLImageElement>('[data-lightbox-img]');
+  const caption = dialog?.querySelector<HTMLElement>('[data-lightbox-caption]');
+
+  if (dialog && img && caption) {
+    let group: HTMLElement[] = [];
+    let index = 0;
+
+    const show = (i: number) => {
+      index = (i + group.length) % group.length;
+      const btn = group[index];
+      img.src = btn.dataset.lightbox!;
+      img.alt = btn.dataset.alt ?? '';
+      caption.textContent = btn.dataset.alt ?? '';
+      dialog.classList.toggle('is-single', group.length < 2);
+    };
+
+    document.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-lightbox]');
+      if (!btn) return;
+      const scope = btn.closest('[data-gallery]') ?? document;
+      group = Array.from(scope.querySelectorAll<HTMLElement>('[data-lightbox]'));
+      show(group.indexOf(btn));
+      dialog.showModal();
+    });
+
+    dialog.querySelector('[data-lb-prev]')?.addEventListener('click', () => show(index - 1));
+    dialog.querySelector('[data-lb-next]')?.addEventListener('click', () => show(index + 1));
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(index - 1);
+      if (e.key === 'ArrowRight') show(index + 1);
+    });
+    // Click on the backdrop closes.
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => img.removeAttribute('src'));
+  }
+</script>
+
+<style>
+  .lightbox {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 3.5rem 4.5rem 3rem;
+    border: 0;
+    background: rgba(12, 18, 16, 0.94);
+    color: #fff;
+  }
+
+  .lightbox[open] {
+    display: grid;
+    place-items: center;
+  }
+
+  .lightbox::backdrop {
+    background: transparent;
+  }
+
+  .lightbox img {
+    max-width: 100%;
+    max-height: calc(100dvh - 7rem);
+    object-fit: contain;
+  }
+
+  .lightbox__close {
+    position: absolute;
+    top: 1rem;
+    right: 1.25rem;
+    background: none;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    color: #fff;
+    font: 600 0.8rem var(--sans);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.5rem 0.9rem;
+    cursor: pointer;
+  }
+
+  .lightbox__nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3rem;
+    height: 3rem;
+    background: none;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    color: #fff;
+    font-size: 1.25rem;
+    cursor: pointer;
+  }
+
+  .lightbox__nav:hover,
+  .lightbox__close:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .lightbox__nav--prev {
+    left: 1rem;
+  }
+  .lightbox__nav--next {
+    right: 1rem;
+  }
+
+  .is-single .lightbox__nav {
+    display: none;
+  }
+
+  .lightbox__caption {
+    position: absolute;
+    bottom: 1rem;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.75);
+    margin: 0;
+  }
+
+  @media (max-width: 640px) {
+    .lightbox {
+      padding: 3.5rem 0.75rem 3rem;
+    }
+    .lightbox__nav {
+      top: auto;
+      bottom: 0.5rem;
+      transform: none;
+    }
+    .lightbox__caption {
+      bottom: 4rem;
+    }
+  }
+</style>

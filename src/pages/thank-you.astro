@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site } from '../data/site';
+---
+
+<Base title="Thank You" description="Your inquiry has been sent to Bayview Lodge Resort.">
+  <PageHeader
+    eyebrow="Inquiry sent"
+    title="Thank you. We have your message."
+    lede="We reply by email, usually within one business day. For stays in the next few days, please call the front desk."
+  >
+    <div class="btn-row">
+      <a class="btn" href={site.phone.href}>Call {site.phone.display}</a>
+      <a class="btn btn--ghost" href="/">Back to the home page</a>
+    </div>
+  </PageHeader>
+  <div class="section"></div>
+</Base>

@@ -1,0 +1,56 @@
+---
+// Shared "what's included / good to know" block for cottages and chalets.
+import { cottageFeatures, bedding, stayTimes, cottageRates, money } from '../data/site';
+
+interface Props {
+  extra?: string[];
+}
+const { extra = [] } = Astro.props;
+---
+
+<section class="section section--tint">
+  <div class="wrap split">
+    <div>
+      <span class="eyebrow">In every unit</span>
+      <h2>What's included</h2>
+      <ul class="ruled-list">
+        {[...extra, ...cottageFeatures].map((f) => <li>{f}</li>)}
+      </ul>
+    </div>
+    <div class="stack">
+      <dl class="facts">
+        <div>
+          <dt>Check-in</dt>
+          <dd>{stayTimes.checkIn}</dd>
+        </div>
+        <div>
+          <dt>Check-out</dt>
+          <dd>{stayTimes.checkOut}</dd>
+        </div>
+        <div>
+          <dt>Peak season</dt>
+          <dd>Friday to Friday</dd>
+        </div>
+        <div>
+          <dt>Spring and fall</dt>
+          <dd>2 night minimum</dd>
+        </div>
+        <div>
+          <dt>Pets</dt>
+          <dd>{money(cottageRates.pets)} per stay</dd>
+        </div>
+        <div>
+          <dt>Deposit</dt>
+          <dd>{money(cottageRates.deposit.week)} per week</dd>
+        </div>
+      </dl>
+      <div class="note">
+        <p><strong>Bring your own bedding.</strong> {bedding}</p>
+      </div>
+      <p class="small">
+        Early check-in is possible when your unit is ready. Deposits are non-refundable: {money(cottageRates.deposit.week)} per week
+        or {money(cottageRates.deposit.weekend)} per weekend.
+      </p>
+    </div>
+  </div>
+</section>

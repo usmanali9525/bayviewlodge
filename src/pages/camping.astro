@@ -1,0 +1,111 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Photo from '../components/Photo.astro';
+import { site, shortTermRates, seasonalRates, money } from '../data/site';
+
+const siteFeatures = [
+  '30 amp electrical service',
+  'Water and sewer hook-ups',
+  'Fire pit at every site',
+  'Sites from full sun to full shade',
+];
+---
+
+<Base
+  title="RV Camping"
+  description="Seasonal and short-term RV sites on 50 acres of White Lake lakefront. 30 amp service, water and sewer hook-ups and a fire pit at every site."
+  image="camping-seasonal"
+>
+  <PageHeader
+    eyebrow="RV camping"
+    title="Serviced RV sites on fifty acres of lakefront"
+    lede="Our trailer park has some of the largest RV sites on White Lake, from open sunny spots to fully shaded ones. Stay a few nights or the whole season, with the pool, marina and store a short walk away."
+  >
+    <div class="btn-row">
+      <a class="btn" href="/contact?stay=rv-short#inquiry">Book a short stay</a>
+      <a class="btn btn--ghost" href="/contact?stay=rv-seasonal#inquiry">Ask about a seasonal site</a>
+    </div>
+  </PageHeader>
+
+  <section class="section section--tint">
+    <div class="wrap split">
+      <div>
+        <span class="eyebrow">Every site</span>
+        <h2>Fully serviced</h2>
+        <ul class="ruled-list">
+          {siteFeatures.map((f) => <li>{f}</li>)}
+        </ul>
+      </div>
+      <div class="stack">
+        <div class="note">
+          <p>
+            <strong>Hard-sided RVs and trailers only.</strong> Trailers must have their own washroom. We are unable to accept
+            tents, tent trailers or pop-ups.
+          </p>
+        </div>
+        <p>
+          Shared washrooms, showers and laundry are on site for all campers, along with the salt water pool, recreation hall,
+          front desk and coffee shop.
+        </p>
+        <a class="text-link" href="/the-resort">See all amenities</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="short-term">
+    <div class="wrap split split--flip">
+      <Photo name="camping-short" alt="Short-term RV sites at Bayview Lodge" ratio="4 / 3" sizes="(min-width: 900px) 55vw, 100vw" />
+      <div class="stack">
+        <span class="eyebrow">Short term</span>
+        <h2>Nights and weeks</h2>
+        <p>
+          Bring the trailer for a weekend or a week. Premium and regular sites are available, with lower rates after Labour
+          Day.
+        </p>
+        <dl class="facts">
+          <div><dt>Check-in</dt><dd>After {shortTermRates.checkIn}</dd></div>
+          <div><dt>Check-out</dt><dd>{shortTermRates.checkOut}</dd></div>
+          <div><dt>From</dt><dd>{money(shortTermRates.rows[3].day)} / night</dd></div>
+        </dl>
+        <p class="small">All visitors must register at the front desk.</p>
+        <a class="text-link" href="/rates#short-term">Short-term rates</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="seasonal">
+    <div class="wrap split">
+      <Photo name="camping-seasonal" alt="Seasonal RV sites at Bayview Lodge" ratio="4 / 3" sizes="(min-width: 900px) 55vw, 100vw" />
+      <div class="stack">
+        <span class="eyebrow">Seasonal</span>
+        <h2>Your summer place on the lake</h2>
+        <p>
+          Seasonal sites run from {seasonalRates.dates}. Each site is individually metered, and seasonal campers can rent a boat
+          slip at the marina and store their trailer for the winter.
+        </p>
+        <dl class="facts">
+          <div><dt>Season</dt><dd>May 7 to Oct 15</dd></div>
+          <div><dt>Sites from</dt><dd>{money(seasonalRates.from)}</dd></div>
+          <div><dt>Boat slips from</dt><dd>{money(seasonalRates.docks[0].price)}</dd></div>
+        </dl>
+        <a class="text-link" href="/rates#seasonal">Seasonal rates, docks and deposits</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint" id="for-sale">
+    <div class="wrap split split--center">
+      <div>
+        <span class="eyebrow">Trailers for sale</span>
+        <h2>Buy a trailer already on a site</h2>
+      </div>
+      <div class="stack measure">
+        <p>
+          From time to time, trailers on seasonal sites come up for sale, which is the quickest way to start a season on White
+          Lake. Call the front desk at <a href={site.phone.href}>{site.phone.display}</a> to ask what is currently available.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
