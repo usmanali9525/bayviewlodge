@@ -7,7 +7,7 @@ It is a static multi-page site built with Astro. It runs on Cloudflare Workers, 
 
 | Piece | Choice | Why |
 | --- | --- | --- |
-| Framework | [Astro](https://astro.build) 7, static output | Multi-page HTML with no client framework. Responsive AVIF/WebP images are generated at build time. |
+| Framework | [Astro](https://astro.build) 7, static output | Multi-page HTML with no client framework. Responsive WebP images are generated at build time. |
 | Hosting | Cloudflare Workers + static assets | Pages are served from Cloudflare's edge. Only `/api/*` runs code. |
 | Forms | `worker/index.ts` + [Resend](https://resend.com) | Inquiries arrive as email, with the guest set as reply-to. |
 | Fonts | Newsreader + Public Sans (self-hosted via Fontsource) | No third-party font requests. |
@@ -37,7 +37,7 @@ Requires Node 22 or newer. Ubuntu's packaged Node (18) is too old, so use [nvm](
 nvm install            # reads .nvmrc (Node 24)
 nvm use
 npm install
-npm run fetch-images   # downloads the resort's photos from the current Wix site
+npm run fetch-images   # only needed to re-download; the photos are committed
 npm run dev            # http://localhost:4321
 ```
 
@@ -87,4 +87,4 @@ These facts conflicted on the old site or need a current answer:
 - **Distance from Ottawa:** the old site said both "40 miles" and "about 60 km". The new copy uses "about 60 km" and "forty minutes from Kanata".
 - **Trailers for sale:** the old site had six individual listings. The new site has a short section that points to the front desk.
 - **Coffee shop seating:** the old pages said 20 and 24 seats.
-- **Photos:** pick the best hero image, and add captions and descriptive alt text once the photos are reviewed.
+- **Photos:** most photos are from the old site and several are low resolution (461 px wide), including the Cottage 1 and Chalet A exteriors. New summer photos would lift the site the most, especially a ground-level hero shot of the waterfront. Unit photo descriptions live in `src/data/photos.ts`.

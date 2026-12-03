@@ -30,8 +30,10 @@ const {
 
 const src = photo(name);
 const full = src && zoom ? await getImage({ src, width: Math.min(src.width, 2000), format: 'webp' }) : undefined;
-const widths = src ? [400, 640, 960, 1280, 1600, 2000].filter((w) => w <= src.width) : [];
-if (src && !widths.includes(src.width) && src.width < 2000) widths.push(src.width);
+// WebP only: every current browser supports it, and it encodes many times faster than AVIF,
+// which keeps Cloudflare builds short.
+const widths = src ? [480, 960, 1440, 2000].filter((w) => w < src.width) : [];
+if (src && src.width <= 2000) widths.push(src.width);
 ---
 
 <figure class:list={['photo', className, { 'photo--zoom': !!full }]} style={`--ratio: ${ratio}; --pos: ${position}`}>
@@ -44,7 +46,7 @@ if (src && !widths.includes(src.width) && src.width < 2000) widths.push(src.widt
             alt={alt}
             widths={widths}
             sizes={sizes}
-            formats={['avif', 'webp']}
+            formats={['webp']}
             loading={eager ? 'eager' : 'lazy'}
             fetchpriority={eager ? 'high' : 'auto'}
             decoding="async"
@@ -56,7 +58,7 @@ if (src && !widths.includes(src.width) && src.width < 2000) widths.push(src.widt
           alt={alt}
           widths={widths}
           sizes={sizes}
-          formats={['avif', 'webp']}
+          formats={['webp']}
           loading={eager ? 'eager' : 'lazy'}
           fetchpriority={eager ? 'high' : 'auto'}
           decoding="async"
